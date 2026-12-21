@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: sera-ocr-api}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: sera-ocr-api}}
+  template:
+    metadata: {labels: {app: sera-ocr-api}}
+    spec:
+      terminationGracePeriodSeconds: 40
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: api
+        image: seraocr.azurecr.io/sera-ocr:REPLACE_WITH_DIGEST
+        args: [sera-ocr-api]
+        ports: [{name: http, containerPort: 8000}]
+        envFrom:
+        - configMapRef: {name: sera-ocr-config}
+        - secretRef: {name: sera-ocr-secrets}
+        readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 10, timeoutSeconds: 3}
+        livenessProbe: {httpGet: {path: /live, port: http}, periodSeconds: 20, timeoutSeconds: 3}
+        resources: {requests: {cpu: 500m, memory: 1Gi}, limits: {cpu: "2", memory: 4Gi}}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+        volumeMounts:
+        - {name: storage, mountPath: /data/storage}
+        - {name: models, mountPath: /data/models, readOnly: true}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - {name: storage, persistentVolumeClaim: {claimName: sera-ocr-storage}}
+      - {name: models, persistentVolumeClaim: {claimName: sera-ocr-models}}
+      - {name: tmp, emptyDir: {sizeLimit: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: sera-ocr}
+spec:
+  selector: {app: sera-ocr-api}
+  ports: [{name: http, port: 80, targetPort: http}]

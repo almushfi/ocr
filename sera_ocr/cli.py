@@ -1,5 +1,7 @@
 import argparse
 import logging
+import signal
+import threading
 from pathlib import Path
 
 import uvicorn
@@ -10,6 +12,14 @@ from sera_ocr.persistence.database import create_session_factory
 from sera_ocr.workers.ocr_worker import run
 from sera_ocr.training.worker import run as run_training
 from sera_ocr.evaluation.worker import run as run_evaluation
+
+def _shutdown_event():
+    event=threading.Event()
+    def stop(_signum,_frame):
+        logging.getLogger(__name__).info("shutdown requested")
+        event.set()
+    signal.signal(signal.SIGINT,stop);signal.signal(signal.SIGTERM,stop)
+    return event
 
 
 def api() -> None:
@@ -23,7 +33,7 @@ def worker() -> None:
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    run(get_settings(), once=args.once)
+    run(get_settings(), once=args.once,stop_event=_shutdown_event())
 
 
 def training_worker() -> None:
@@ -31,7 +41,7 @@ def training_worker() -> None:
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    run_training(get_settings(), once=args.once)
+    run_training(get_settings(), once=args.once,stop_event=_shutdown_event())
 
 
 def evaluation_worker() -> None:
@@ -39,7 +49,7 @@ def evaluation_worker() -> None:
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    run_evaluation(get_settings(), once=args.once)
+    run_evaluation(get_settings(), once=args.once,stop_event=_shutdown_event())
 
 
 def models() -> None:

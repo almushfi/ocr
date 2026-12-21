@@ -1,5 +1,7 @@
 # SERA OCR
 
+Current scope includes offline PP-OCRv6 inference, persistent OCR history, Human-in-the-Loop annotation, immutable datasets, training, evaluation, registry, atomic deployment/rollback, and production operations.
+
 SERA OCR is an incremental continuous OCR improvement platform. Phases 1–3 provide offline PP-OCRv6 inference, persistent OCR history, immutable results, a Human-in-the-Loop Annotation Studio, and versioned dataset management.
 
 ## Requirements
@@ -54,6 +56,8 @@ Open `http://localhost:8000/training` to submit jobs from published dataset vers
 Open `http://localhost:8000/registry` to register immutable training candidates, queue held-out baseline comparisons, inspect persisted evidence, and make administrator decisions. Phase 5 approval does not activate production models. See [MODEL_REGISTRY_GUIDE.md](MODEL_REGISTRY_GUIDE.md).
 
 ## Tests
+
+Operational probes are `/live` and `/ready`; Prometheus-format metrics are exposed at `/metrics`. Production mode requires authentication, a strong API key, and explicit trusted hosts. Review `OPERATIONS_RUNBOOK.md`, `THREAT_MODEL.md`, `SECURITY_SCAN_REPORT.md`, and `ROLLBACK_GUIDE.md` before production promotion.
 
 ```powershell
 uv run pytest tests

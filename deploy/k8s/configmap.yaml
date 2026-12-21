@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: sera-ocr-config}
+data:
+  SERA_ENVIRONMENT: production
+  SERA_REQUIRE_AUTH: "true"
+  SERA_STORAGE_ROOT: /data/storage
+  SERA_MODEL_ROOT: /data/models
+  SERA_OCR_DEVICES: cpu
+  SERA_TRUSTED_HOSTS: sera-ocr,sera-ocr.default.svc.cluster.local
+  SERA_GRACEFUL_SHUTDOWN_SECONDS: "30"

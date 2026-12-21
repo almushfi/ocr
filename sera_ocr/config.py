@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     training_lease_seconds: int = 120
     training_min_free_bytes: int = 1_073_741_824
     training_log_limit: int = 2000
+    trusted_hosts: str = "localhost,127.0.0.1,testserver"
+    graceful_shutdown_seconds: int = 30
 
     @field_validator("storage_root", "model_root", "training_runtime_root", mode="after")
     @classmethod
@@ -47,6 +49,13 @@ class Settings(BaseSettings):
         self.roles_for("__validation__")
         if self.training_max_concurrency < 1 or self.training_lease_seconds < 10 or self.training_log_limit < 100:
             raise ValueError("training concurrency, lease, and log limits are invalid")
+        if self.graceful_shutdown_seconds < 1 or not self.hosts:
+            raise ValueError("graceful shutdown and trusted hosts configuration is invalid")
+        if self.environment.lower() == "production":
+            if not self.require_auth or len(self.api_key) < 32 or self.api_key.lower() in {"change-me","changeme"}:
+                raise ValueError("production requires authentication and a strong API key")
+            if "*" in self.hosts:
+                raise ValueError("wildcard trusted hosts are forbidden in production")
 
     @property
     def devices(self) -> set[str]:
@@ -74,6 +83,10 @@ class Settings(BaseSettings):
     @property
     def enabled_training_devices(self) -> set[str]:
         return {value.strip().lower() for value in self.training_devices.split(",") if value.strip()}
+
+    @property
+    def hosts(self) -> list[str]:
+        return [value.strip() for value in self.trusted_hosts.split(",") if value.strip()]
 
     def training_asset_catalog(self) -> dict:
         try:

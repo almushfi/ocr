@@ -111,11 +111,13 @@ def execute_job(sessions, settings, storage, job_id, runner=None):
         return None
 
 
-def run(settings,once=False,runner=None,worker_id=None):
+def run(settings,once=False,runner=None,worker_id=None,stop_event=None):
     settings.validate_runtime();sessions=create_session_factory(settings);storage=LocalStorage(settings.storage_root);worker_id=worker_id or f"training-{__import__('socket').gethostname()}-{__import__('os').getpid()}"
     while True:
+        if stop_event is not None and stop_event.is_set():return
         with sessions() as session:job=claim_job(session,settings,worker_id)
         if job:execute_job(sessions,settings,storage,job.id,runner)
         elif once:return
+        elif stop_event is not None:stop_event.wait(settings.worker_poll_seconds)
         else:time.sleep(settings.worker_poll_seconds)
         if once:return

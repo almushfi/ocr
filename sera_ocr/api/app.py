@@ -3,9 +3,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import text
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from sera_ocr.api.routes import router
 from sera_ocr.api.annotation_routes import router as annotation_router
@@ -16,6 +18,7 @@ from sera_ocr.api.deployment_routes import router as deployment_router
 from sera_ocr.config import Settings, get_settings
 from sera_ocr.persistence.database import create_session_factory
 from sera_ocr.storage.local import LocalStorage
+from sera_ocr.operations.observability import Metrics, OperationsMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +35,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = configured
     app.state.session_factory = create_session_factory(configured)
     app.state.storage = LocalStorage(configured.storage_root)
+    app.state.metrics = Metrics()
+    app.add_middleware(OperationsMiddleware,metrics=app.state.metrics)
+    app.add_middleware(TrustedHostMiddleware,allowed_hosts=configured.hosts)
     app.include_router(router)
     app.include_router(annotation_router)
     app.include_router(dataset_router)
@@ -44,6 +50,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health")
     def health():
         return {"status": "ok"}
+
+    @app.get("/live",include_in_schema=False)
+    def live():return {"status":"ok"}
+
+    @app.get("/ready",include_in_schema=False)
+    def ready():
+        checks={"database":False,"storage":False}
+        try:
+            with app.state.session_factory() as session:session.execute(text("SELECT 1"));checks["database"]=True
+            probe=configured.storage_root/".readiness";probe.write_bytes(b"ok");probe.unlink();checks["storage"]=True
+        except Exception as exc:
+            logger.warning("readiness check failed",extra={"error_type":type(exc).__name__})
+        code=200 if all(checks.values()) else 503
+        return JSONResponse(status_code=code,content={"status":"ready" if code==200 else "not_ready","checks":checks})
+
+    @app.get("/metrics",include_in_schema=False,response_class=PlainTextResponse)
+    def metrics():return PlainTextResponse(app.state.metrics.render(),media_type="text/plain; version=0.0.4")
 
     @app.get("/")
     def playground(request: Request):

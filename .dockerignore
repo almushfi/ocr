@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+.sera-data
+models
+training
+output
+*.db
+__pycache__
+.pytest_cache
+tests
+PHASE_*_REPORT.md

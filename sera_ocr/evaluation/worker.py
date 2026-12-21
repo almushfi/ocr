@@ -70,11 +70,13 @@ def execute(sessions,storage,job_id,runner=None):
             if job:job.state=EvaluationState.FAILED;job.completed_at=utcnow();job.error_code="EVALUATION_FAILED";job.error_message=f"{type(exc).__name__}: {str(exc)[:400]}";version=session.get(RegistryVersion,job.registry_version_id);version.state=RegistryVersionState.REGISTERED;session.commit()
 
 
-def run(settings,once=False,runner=None):
+def run(settings,once=False,runner=None,stop_event=None):
     settings.validate_runtime();sessions=create_session_factory(settings);storage=LocalStorage(settings.storage_root)
     while True:
+        if stop_event is not None and stop_event.is_set():return
         with sessions() as session:job=claim(session)
         if job:execute(sessions,storage,job.id,runner)
         elif once:return
+        elif stop_event is not None:stop_event.wait(settings.worker_poll_seconds)
         else:time.sleep(settings.worker_poll_seconds)
         if once:return

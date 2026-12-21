@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 7 — Production Hardening (2026-12-21)
+
+- Added probes, metrics, request correlation, sanitized logs, security headers, trusted hosts, graceful shutdown, and security fuzz/cache tests.
+- Remediated audited dependency vulnerabilities and regenerated the lockfile.
+- Added non-root container/Compose/AKS manifests, backup tooling, threat model, security report, and operations/rollback runbooks.
+
 ## 0.5.0 — Phase 5 Evaluation & Registry (2026-12-21)
 
 ### Added

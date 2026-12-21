@@ -14,6 +14,42 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  api:
+    build: .
+    command: ["sera-ocr-api"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SERA_DATABASE_URL: postgresql+psycopg://sera:${SERA_POSTGRES_PASSWORD}@postgres:5432/sera_ocr
+      SERA_STORAGE_ROOT: /data/storage
+      SERA_MODEL_ROOT: /data/models
+      SERA_TRUSTED_HOSTS: localhost,127.0.0.1,api
+    ports: ["8000:8000"]
+    volumes: ["sera-storage:/data/storage", "sera-models:/data/models:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+  worker:
+    build: .
+    command: ["sera-ocr-worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SERA_DATABASE_URL: postgresql+psycopg://sera:${SERA_POSTGRES_PASSWORD}@postgres:5432/sera_ocr
+      SERA_STORAGE_ROOT: /data/storage
+      SERA_MODEL_ROOT: /data/models
+    volumes: ["sera-storage:/data/storage", "sera-models:/data/models:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
 
 volumes:
   sera-postgres:
+  sera-storage:
+  sera-models:

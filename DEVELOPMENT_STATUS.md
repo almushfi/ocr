@@ -1,5 +1,7 @@
 # Development Status
 
+Phase 7 production-hardening code and documentation are implemented. Full regression passes; image scanning, real PostgreSQL restore, real PP-OCRv6 upload-to-rollback, and training benchmarks remain release-environment gates documented in `PHASE_7_REPORT.md`.
+
 ## Completed
 
 - Phase 0 repository audit and approved plan.

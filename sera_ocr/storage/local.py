@@ -14,8 +14,10 @@ class LocalStorage:
         self.root.mkdir(parents=True, exist_ok=True)
 
     def _resolve(self, key: str) -> Path:
+        if not isinstance(key, str) or not key or "\\" in key or ":" in key or any(ord(char) < 32 for char in key):
+            raise StorageError("invalid storage key")
         normalized = PurePosixPath(key)
-        if normalized.is_absolute() or ".." in normalized.parts or not normalized.parts:
+        if normalized.is_absolute() or ".." in normalized.parts or not normalized.parts or any(part in {"", "."} for part in normalized.parts):
             raise StorageError("invalid storage key")
         path = self.root.joinpath(*normalized.parts).resolve()
         if not path.is_relative_to(self.root):

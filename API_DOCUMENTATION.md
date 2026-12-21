@@ -77,3 +77,11 @@ Dataset mutation requires `AI_ENGINEER` or `ADMINISTRATOR`. Only current approve
 Training endpoints require `AI_ENGINEER` or `ADMINISTRATOR`. Submission requires `Idempotency-Key`, a published compatible dataset, an approved base-asset catalog entry, and bounded configuration. `COMBINED` creates coordinated detection and recognition jobs. Candidate status is always `UNEVALUATED`; Phase 4 does not approve, deploy, or alter production models.
 
 Evaluation compares baseline and candidate on the identical immutable `TEST` split, preprocessing, methodology, and captured hardware identity. Gate policy is mandatory and persisted; no default business threshold is invented. Registry approval requires completed evidence and `PASSED` gates and is administrator-only. `ACTIVE` cannot be entered through Phase 5 APIs.
+
+## Operations
+
+- `GET /live`: process liveness without downstream dependencies.
+- `GET /ready`: database and writable-storage readiness; returns 503 when unavailable.
+- `GET /metrics`: Prometheus text metrics for HTTP count, cumulative duration, and in-flight requests.
+
+Responses carry a bounded printable `X-Request-ID` and defensive browser headers. Access logs contain method, path, status, duration, and request ID—never bodies, query strings, tokens, or OCR text.

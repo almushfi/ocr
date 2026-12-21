@@ -10,12 +10,13 @@ from sera_ocr.storage.local import LocalStorage
 logger = logging.getLogger(__name__)
 
 
-def run(settings: Settings, *, once: bool = False) -> None:
+def run(settings: Settings, *, once: bool = False, stop_event=None) -> None:
     settings.validate_runtime()
     sessions = create_session_factory(settings)
     storage = LocalStorage(settings.storage_root)
     engines = EngineCache(settings.model_cache_size)
     while True:
+        if stop_event is not None and stop_event.is_set(): return
         with sessions() as session:
             job = claim_job(session)
             job_id = job.id if job else None
@@ -25,6 +26,7 @@ def run(settings: Settings, *, once: bool = False) -> None:
         elif once:
             return
         else:
-            time.sleep(settings.worker_poll_seconds)
+            if stop_event is not None:stop_event.wait(settings.worker_poll_seconds)
+            else:time.sleep(settings.worker_poll_seconds)
         if once:
             return
