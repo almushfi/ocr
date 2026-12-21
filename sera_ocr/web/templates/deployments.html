@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><title>{{ app_name }} Deployment</title><link rel="stylesheet" href="/static/app.css"></head>
+<body><main><nav><a href="/">OCR</a> · <a href="/registry">Registry</a> · <strong>Deployments</strong></nav>
+<h1>Deployment &amp; Rollback</h1><p>Every activation is integrity checked, smoke tested, generation guarded, and audited. Rollback restores an exact detector/recognizer pair.</p>
+<section><h2>Targets</h2><button id="refresh">Refresh</button><pre id="targets">Loading…</pre></section>
+<section><h2>Operations dashboard</h2><pre id="dashboard">Loading…</pre></section>
+<p class="muted">Creation, activation, and rollback use the documented administrator API so explicit IDs, reasons, expected generations, and smoke pages are never hidden.</p>
+</main><script src="/static/deployments.js"></script></body></html>

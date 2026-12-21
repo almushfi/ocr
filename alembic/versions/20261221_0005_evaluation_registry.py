@@ -1,0 +1,23 @@
+"""Phase 5 evaluation and registry schema."""
+from alembic import op
+import sqlalchemy as sa
+
+revision="20261221_0005"
+down_revision="20261221_0004"
+branch_labels=None
+depends_on=None
+
+
+def upgrade():
+    op.create_table("registry_models",sa.Column("id",sa.String(36),primary_key=True),sa.Column("name",sa.String(160),nullable=False,unique=True),sa.Column("model_type",sa.String(32),nullable=False),sa.Column("architecture",sa.String(100),nullable=False),sa.Column("created_by_id",sa.String(36),sa.ForeignKey("users.id"),nullable=False),sa.Column("created_at",sa.DateTime(timezone=True),nullable=False),sa.Column("updated_at",sa.DateTime(timezone=True),nullable=False))
+    for c in ("model_type","created_by_id"):op.create_index(f"ix_registry_models_{c}","registry_models",[c])
+    op.create_table("registry_versions",sa.Column("id",sa.String(36),primary_key=True),sa.Column("model_id",sa.String(36),sa.ForeignKey("registry_models.id"),nullable=False),sa.Column("version",sa.String(100),nullable=False),sa.Column("candidate_id",sa.String(36),sa.ForeignKey("training_candidates.id"),nullable=False,unique=True),sa.Column("training_job_id",sa.String(36),sa.ForeignKey("training_jobs.id"),nullable=False),sa.Column("dataset_version_id",sa.String(36),sa.ForeignKey("dataset_versions.id"),nullable=False),sa.Column("base_model_version",sa.String(100),nullable=False),sa.Column("state",sa.String(32),nullable=False),sa.Column("artifact_storage_key",sa.Text(),nullable=False,unique=True),sa.Column("artifact_sha256",sa.String(64),nullable=False),sa.Column("training_configuration",sa.JSON(),nullable=False),sa.Column("software_environment",sa.JSON(),nullable=False),sa.Column("evaluation_metrics",sa.JSON()),sa.Column("gate_status",sa.String(20)),sa.Column("created_by_id",sa.String(36),sa.ForeignKey("users.id"),nullable=False),sa.Column("approved_by_id",sa.String(36),sa.ForeignKey("users.id")),sa.Column("approved_at",sa.DateTime(timezone=True)),sa.Column("rejection_reason",sa.String(500)),sa.Column("created_at",sa.DateTime(timezone=True),nullable=False),sa.Column("updated_at",sa.DateTime(timezone=True),nullable=False),sa.UniqueConstraint("model_id","version"))
+    for c in ("model_id","training_job_id","dataset_version_id","state","created_by_id","approved_by_id"):op.create_index(f"ix_registry_versions_{c}","registry_versions",[c])
+    op.create_table("evaluation_jobs",sa.Column("id",sa.String(36),primary_key=True),sa.Column("registry_version_id",sa.String(36),sa.ForeignKey("registry_versions.id"),nullable=False),sa.Column("baseline_pipeline_id",sa.String(36),sa.ForeignKey("model_pipelines.id"),nullable=False),sa.Column("dataset_version_id",sa.String(36),sa.ForeignKey("dataset_versions.id"),nullable=False),sa.Column("state",sa.String(32),nullable=False),sa.Column("methodology",sa.JSON(),nullable=False),sa.Column("gate_policy",sa.JSON(),nullable=False),sa.Column("hardware_identity",sa.JSON()),sa.Column("requested_by_id",sa.String(36),sa.ForeignKey("users.id"),nullable=False),sa.Column("started_at",sa.DateTime(timezone=True)),sa.Column("completed_at",sa.DateTime(timezone=True)),sa.Column("error_code",sa.String(100)),sa.Column("error_message",sa.String(500)),sa.Column("created_at",sa.DateTime(timezone=True),nullable=False),sa.Column("updated_at",sa.DateTime(timezone=True),nullable=False))
+    for c in ("registry_version_id","baseline_pipeline_id","dataset_version_id","state","requested_by_id"):op.create_index(f"ix_evaluation_jobs_{c}","evaluation_jobs",[c])
+    op.create_table("evaluation_results",sa.Column("id",sa.String(36),primary_key=True),sa.Column("job_id",sa.String(36),sa.ForeignKey("evaluation_jobs.id"),nullable=False),sa.Column("model_role",sa.String(20),nullable=False),sa.Column("metrics",sa.JSON(),nullable=False),sa.Column("evidence_storage_key",sa.Text(),nullable=False,unique=True),sa.Column("evidence_sha256",sa.String(64),nullable=False),sa.Column("created_at",sa.DateTime(timezone=True),nullable=False),sa.UniqueConstraint("job_id","model_role"));op.create_index("ix_evaluation_results_job_id","evaluation_results",["job_id"])
+    op.create_table("evaluation_decisions",sa.Column("id",sa.String(36),primary_key=True),sa.Column("job_id",sa.String(36),sa.ForeignKey("evaluation_jobs.id"),nullable=False,unique=True),sa.Column("passed",sa.Boolean(),nullable=False),sa.Column("evidence",sa.JSON(),nullable=False),sa.Column("created_at",sa.DateTime(timezone=True),nullable=False))
+
+
+def downgrade():
+    op.drop_table("evaluation_decisions");op.drop_table("evaluation_results");op.drop_table("evaluation_jobs");op.drop_table("registry_versions");op.drop_table("registry_models")

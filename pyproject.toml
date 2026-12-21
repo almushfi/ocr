@@ -1,0 +1,44 @@
+[project]
+name = "sera-ocr"
+version = "0.1.0"
+description = "Continuous OCR improvement platform"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic==1.17.2",
+    "fastapi==0.128.0",
+    "jinja2==3.1.6",
+    "paddleocr==3.8.0",
+    "paddlepaddle==3.2.0",
+    "pillow==13.0.0",
+    "psycopg[binary]==3.3.2",
+    "pydantic-settings==2.12.0",
+    "pymupdf==1.26.7",
+    "python-multipart==0.0.21",
+    "sqlalchemy==2.0.45",
+    "uvicorn[standard]==0.40.0",
+]
+
+[project.scripts]
+sera-ocr-api = "sera_ocr.cli:api"
+sera-ocr-worker = "sera_ocr.cli:worker"
+sera-ocr-training-worker = "sera_ocr.cli:training_worker"
+sera-ocr-evaluation-worker = "sera_ocr.cli:evaluation_worker"
+sera-ocr-models = "sera_ocr.cli:models"
+
+[dependency-groups]
+training = [
+    "paddleocr==3.8.0",
+    "paddlepaddle==3.2.0",
+]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.0.2",
+    "pytest-asyncio==1.3.0",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+markers = [
+    "integration: tests requiring external services or real OCR models",
+]

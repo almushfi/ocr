@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local runtime state and secrets
+.env
+.sera-data/
+models/
+*.db
+
+# Test and tool caches
+.pytest_cache/
+.test-*/
+pytest-cache-files-*/
+.coverage
+htmlcov/
+
+# Generated OCR artifacts
+output/

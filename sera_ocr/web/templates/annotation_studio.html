@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ app_name }} — Annotation Studio</title><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/annotation.css"></head>
+<body>
+<header><h1>{{ app_name }}</h1><p>Annotation Studio</p><a href="/">OCR Playground</a></header>
+<div class="studio-auth"><label>API key <input id="api-key" type="password"></label><label>User ID <input id="user-id" value="annotator"></label><button id="load">Load</button><button id="review-queue">Review queue</button><span id="status" role="status">Ready</span></div>
+<nav class="studio-toolbar" aria-label="Annotation controls">
+  <button id="previous-page">Previous page</button><span id="page-label">No page</span><button id="next-page">Next page</button>
+  <label>Zoom <input id="zoom" type="range" min="50" max="300" value="100"></label>
+  <button id="mode-select">Select</button><button id="mode-create">Create region</button>
+  <button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save revision</button><button id="submit">Submit</button>
+</nav>
+<main class="studio-main">
+  <section class="document-panel"><div id="stage"><img id="page-image" alt="Document page"><svg id="annotation-overlay"></svg></div></section>
+  <section class="editor-panel">
+    <div id="empty-state"><p>No annotation loaded.</p><button id="create-annotation">Create transcription annotation</button></div>
+    <div id="editor" hidden>
+      <h2>Regions</h2><div id="state"></div><ol id="region-list"></ol>
+      <fieldset id="region-editor" disabled><legend>Selected region</legend>
+        <label>Transcription <textarea id="transcription"></textarea></label>
+        <label>Status <select id="region-status"><option>NORMAL</option><option>ILLEGIBLE</option><option>IGNORED</option></select></label>
+        <label>X <input id="box-x" type="number" min="0"></label><label>Y <input id="box-y" type="number" min="0"></label>
+        <label>Width <input id="box-width" type="number" min="1"></label><label>Height <input id="box-height" type="number" min="1"></label>
+        <button id="apply-region">Apply region</button><button id="delete-region">Delete false positive</button>
+      </fieldset>
+      <section class="review"><h2>Review</h2><label>Reason <textarea id="review-reason"></textarea></label><button id="approve">Approve</button><button id="reject">Reject</button></section>
+      <details><summary>Revision and review history</summary><div id="history"></div></details>
+    </div>
+  </section>
+</main>
+<script src="/static/annotation.js" defer></script>
+</body></html>
