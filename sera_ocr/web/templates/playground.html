@@ -7,14 +7,15 @@
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-  <header><h1>{{ app_name }}</h1><p>OCR Playground</p></header>
+  <header><h1>{{ app_name }}</h1><p>Inference</p><nav><a href="/">Home</a> · <a href="/fine-tuning">Fine-tuning</a></nav></header>
   <main>
     <section class="panel" aria-labelledby="upload-heading">
       <h2 id="upload-heading">Process a document</h2>
       <form id="ocr-form">
-        <label>API key <input id="api-key" type="password" autocomplete="current-password" required></label>
+        <label>API key <input id="api-key" type="password" autocomplete="current-password" value="{{ api_key }}" required></label>
         <label>User ID <input id="user-id" value="local-user" maxlength="255" required></label>
-        <label>PDF or image <input id="document" type="file" accept="application/pdf,image/jpeg,image/png,image/tiff" required></label>
+        <label>PDF or image <input id="document" type="file" accept="application/pdf,image/jpeg,image/png,image/tiff"></label>
+        <small id="document-source">Preparing bundled <code>document.jpg</code>...</small>
         <label>Model <select id="pipeline" required><option value="">Authenticate to load models</option></select></label>
         <label>Compare with (optional) <select id="compare-pipeline"><option value="">No comparison</option></select></label>
         <label>Device <select id="device">{% for device in devices %}<option value="{{ device }}">{{ device|upper }}</option>{% endfor %}</select></label>

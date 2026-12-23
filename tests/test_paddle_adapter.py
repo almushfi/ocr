@@ -29,9 +29,13 @@ def test_adapter_uses_explicit_paths_and_normalizes_result(tmp_path: Path):
         captured.update(kwargs)
         return Engine()
     detector, recognizer = model(tmp_path / "det"), model(tmp_path / "rec")
+    (detector / "inference.yml").write_text("Global:\n  model_name: PP-OCRv6_tiny_det\n", encoding="utf-8")
+    (recognizer / "inference.yml").write_text("Global:\n  model_name: PP-OCRv6_tiny_rec\n", encoding="utf-8")
     adapter = PaddleOcrAdapter(detector, recognizer, engine_factory=factory)
     result = adapter.predict(tmp_path / "image.png")
     assert captured["text_detection_model_dir"] == str(detector.resolve())
+    assert captured["text_detection_model_name"] == "PP-OCRv6_tiny_det"
+    assert captured["text_recognition_model_name"] == "PP-OCRv6_tiny_rec"
     assert result.regions[0].text == "visible"
     assert result.raw["rec_scores"] == [0.9]
 

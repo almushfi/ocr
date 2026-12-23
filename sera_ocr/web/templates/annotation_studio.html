@@ -2,8 +2,8 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ app_name }} — Annotation Studio</title><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/annotation.css"></head>
 <body>
-<header><h1>{{ app_name }}</h1><p>Annotation Studio</p><a href="/">OCR Playground</a></header>
-<div class="studio-auth"><label>API key <input id="api-key" type="password"></label><label>User ID <input id="user-id" value="annotator"></label><button id="load">Load</button><button id="review-queue">Review queue</button><span id="status" role="status">Ready</span></div>
+<header><h1>{{ app_name }}</h1><p>Annotation Studio</p><a href="/inference">Inference</a></header>
+<div class="studio-auth"><label>API key <input id="api-key" type="password" value="{{ api_key }}"></label><label>User ID <input id="user-id" value="annotator"></label><button id="load">Load</button><button id="review-queue">Review queue</button><span id="status" role="status">Ready</span></div>
 <nav class="studio-toolbar" aria-label="Annotation controls">
   <button id="previous-page">Previous page</button><span id="page-label">No page</span><button id="next-page">Next page</button>
   <label>Zoom <input id="zoom" type="range" min="50" max="300" value="100"></label>

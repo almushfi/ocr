@@ -71,7 +71,7 @@ def execute(sessions,storage,job_id,runner=None):
 
 
 def run(settings,once=False,runner=None,stop_event=None):
-    settings.validate_runtime();sessions=create_session_factory(settings);storage=LocalStorage(settings.storage_root)
+    settings.validate_runtime();sessions=create_session_factory(settings);storage=LocalStorage(settings.storage_root,fsync=settings.storage_fsync)
     while True:
         if stop_event is not None and stop_event.is_set():return
         with sessions() as session:job=claim(session)

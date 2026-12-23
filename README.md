@@ -45,7 +45,14 @@ uv run sera-ocr-training-worker
 uv run sera-ocr-evaluation-worker
 ```
 
-Open `http://localhost:8000`, enter the configured API key and a development user ID, load models, and submit a PDF or image. This API-key identity boundary is for controlled development; production must replace it with approved enterprise identity before broader access.
+For UI-only local development, `uv run python main.py` is an equivalent API
+entry point. The browser interface is available as soon as the API starts;
+the OCR worker and local model artifacts are only required when running OCR.
+Development mode watches Python, HTML, JavaScript, and CSS files and reloads
+the API automatically after changes. Refresh the browser to see UI changes;
+no manual server restart is needed.
+
+Open `http://localhost:8000` for the landing page. Use `/inference` to run OCR and `/fine-tuning` to submit training jobs. In development, the configured API key is filled automatically. This API-key identity boundary is for controlled development; production must replace it with approved enterprise identity before broader access.
 
 After OCR completes, choose **Open Annotation Studio**. Annotators can correct text and regions, save immutable revisions, and submit them. A different reviewer identity uses the review queue to approve or reject the exact submitted revision.
 

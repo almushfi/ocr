@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 def run(settings: Settings, *, once: bool = False, stop_event=None) -> None:
     settings.validate_runtime()
     sessions = create_session_factory(settings)
-    storage = LocalStorage(settings.storage_root)
+    storage = LocalStorage(settings.storage_root, fsync=settings.storage_fsync)
     engines = EngineCache(settings.model_cache_size)
     while True:
         if stop_event is not None and stop_event.is_set(): return

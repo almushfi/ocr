@@ -13,14 +13,15 @@ class Settings(BaseSettings):
     environment: str = "development"
     database_url: str
     storage_root: Path = Path(".sera-data")
+    storage_fsync: bool = True
     model_root: Path = Path("models")
     api_key: str = Field(default="", repr=False)
     require_auth: bool = True
     max_upload_bytes: int = 20 * 1024 * 1024
     max_pdf_pages: int = 50
     max_image_pixels: int = 40_000_000
-    pdf_render_dpi: int = 150
-    worker_poll_seconds: float = 1.0
+    pdf_render_dpi: int = 120
+    worker_poll_seconds: float = 0.1
     model_cache_size: int = 2
     ocr_devices: str = "cpu"
     role_assignments: str = "{}"

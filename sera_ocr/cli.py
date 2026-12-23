@@ -23,9 +23,18 @@ def _shutdown_event():
 
 
 def api() -> None:
-    from sera_ocr.api.app import create_app
-
-    uvicorn.run(create_app(), host="0.0.0.0", port=8000)
+    settings = get_settings()
+    development = settings.environment.lower() == "development"
+    project_root = Path(__file__).resolve().parent.parent
+    uvicorn.run(
+        "sera_ocr.api.app:create_app",
+        factory=True,
+        host="0.0.0.0",
+        port=8000,
+        reload=development,
+        reload_dirs=[str(project_root)] if development else None,
+        reload_includes=["*.py", "*.html", "*.js", "*.css"] if development else None,
+    )
 
 
 def worker() -> None:

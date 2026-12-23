@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Inference Workspace</title>
+  <meta name="description" content="Run OCR inference on a PDF or image and inspect detected text regions.">
+  <link rel="stylesheet" href="/static/inference.css?v={{ asset_version }}">
+  <style>.sync-note{display:flex;align-items:center;gap:.45rem;margin:.5rem 0 0;color:#687a87;font-size:.76rem}.sync-note span{width:.45rem;height:.45rem;border-radius:50%;background:#43b695}.document-stage{position:relative;display:inline-block;width:fit-content;max-width:100%;line-height:0}.document-stage #preview{display:block;max-width:100%;max-height:68vh}.document-stage #overlay{position:absolute;inset:0;width:100%;height:100%}.canvas-wrap.empty .document-stage{display:none}</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="SERA OCR home">SERA<span>OCR</span></a>
+    <nav aria-label="Primary navigation"><a class="active" href="/inference">Inference</a><a href="/fine-tuning">Fine-tuning</a></nav>
+    <div class="environment"><span></span>Local workspace</div>
+  </header>
+  <main class="workspace">
+    <aside class="control-panel" aria-labelledby="inference-title">
+      <div class="panel-heading"><p class="eyebrow">OCR workspace</p><h1 id="inference-title">Run inference</h1><p>Process a document with a registered local model.</p></div>
+      <form id="ocr-form">
+        <section class="step" aria-labelledby="document-step">
+          <div class="step-title"><span>1</span><div><h2 id="document-step">Document</h2><p>Choose a PDF or image.</p></div></div>
+          <label class="drop-zone" id="drop-zone" for="document">
+            <input id="document" type="file" accept="application/pdf,image/jpeg,image/png,image/tiff">
+            <span class="upload-icon" aria-hidden="true">+</span><strong id="document-title">document.jpg</strong>
+            <small id="document-source">Preparing bundled document...</small><span class="browse-label">Choose another file</span>
+          </label>
+        </section>
+        <section class="step" aria-labelledby="model-step">
+          <div class="step-title"><span>2</span><div><h2 id="model-step">Model</h2><p>Select the inference pipeline.</p></div></div>
+          <label class="field">Pipeline<select id="pipeline" required>{% if pipelines %}{% for pipeline in pipelines %}<option value="{{ pipeline.id }}">{{ pipeline.name }} {{ pipeline.version }}</option>{% endfor %}{% else %}<option value="">No registered model available</option>{% endif %}</select></label>
+          <div class="field-row">
+            <label class="field">Device<select id="device">{% for device in devices %}<option value="{{ device }}">{{ device|upper }}</option>{% endfor %}</select></label>
+            <label class="field">Compare<select id="compare-pipeline"><option value="">None</option>{% for pipeline in pipelines %}<option value="{{ pipeline.id }}">{{ pipeline.name }} {{ pipeline.version }}</option>{% endfor %}</select></label>
+          </div>
+        </section>
+        <details class="advanced"><summary>Advanced settings</summary><div class="advanced-body"><label class="field">Detection threshold<input id="det-threshold" type="number" min="0" max="1" step="0.05" placeholder="Model default"></label><label class="field">Recognition threshold<input id="rec-threshold" type="number" min="0" max="1" step="0.05" placeholder="Model default"></label></div></details>
+        <details class="connection"><summary>Connection settings</summary><div class="advanced-body"><label class="field">API key<input id="api-key" type="password" autocomplete="current-password" value="{{ api_key }}" required></label><label class="field">User ID<input id="user-id" value="local-user" maxlength="255" required></label><p class="sync-note"><span></span>Model pipelines sync automatically</p></div></details>
+        <button class="run-button" type="submit"><span>Run OCR inference</span><kbd>Ctrl ↵</kbd></button>
+        <p id="status" class="status" role="status" aria-live="polite"><span></span>Initializing workspace...</p>
+      </form>
+    </aside>
+    <section class="result-panel" aria-labelledby="result-heading">
+      <div class="result-toolbar"><div><p class="eyebrow">Output</p><h2 id="result-heading">Inference result</h2></div><div class="result-actions"><a id="annotate-link" class="tool-button" hidden>Annotate</a><div id="downloads" class="download-group" hidden><button id="json-download">JSON</button><button id="text-download">TXT</button></div></div></div>
+      <div class="page-nav" aria-label="Result page navigation"><button id="previous-page" disabled>Previous</button><span id="page-label">No result yet</span><button id="next-page" disabled>Next</button></div>
+      <div id="canvas-wrap" class="canvas-wrap empty"><div id="empty-result" class="empty-result"><div class="empty-mark">OCR</div><h3>Your result will appear here</h3><p>Run inference to inspect recognized text, confidence scores, and detected regions.</p></div><div id="document-stage" class="document-stage"><img id="preview" alt="Uploaded document page"><svg id="overlay" aria-label="OCR bounding boxes"></svg></div></div>
+      <div id="metrics" class="metrics" hidden></div>
+      <section id="transcript-panel" class="transcript" hidden><div class="section-row"><h3>Recognized regions</h3><span>Ordered by detection</span></div><ol id="regions"></ol></section>
+      <section id="comparison" class="comparison" hidden><div class="section-row"><h3>Model comparison</h3></div><div id="comparison-metrics"></div><ol id="comparison-regions"></ol></section>
+    </section>
+  </main>
+  <script src="/static/app.js?v={{ asset_version }}" defer></script>
+</body>
+</html>

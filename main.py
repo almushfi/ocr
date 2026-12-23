@@ -1,5 +1,10 @@
-def main():
-    print("Hello from sera-ocr!")
+"""Convenient development entry point for the SERA OCR web application."""
+
+
+def main() -> None:
+    from sera_ocr.cli import api
+
+    api()
 
 
 if __name__ == "__main__":

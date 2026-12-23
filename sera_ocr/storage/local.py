@@ -9,8 +9,9 @@ class StorageError(ValueError):
 
 
 class LocalStorage:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, fsync: bool = True):
         self.root = root.resolve()
+        self.fsync = fsync
         self.root.mkdir(parents=True, exist_ok=True)
 
     def _resolve(self, key: str) -> Path:
@@ -34,7 +35,8 @@ class LocalStorage:
             with os.fdopen(handle, "wb") as stream:
                 stream.write(data)
                 stream.flush()
-                os.fsync(stream.fileno())
+                if self.fsync:
+                    os.fsync(stream.fileno())
             os.replace(temporary, destination)
         except Exception:
             Path(temporary).unlink(missing_ok=True)

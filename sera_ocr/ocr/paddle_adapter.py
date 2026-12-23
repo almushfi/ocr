@@ -1,5 +1,6 @@
 import threading
 import time
+import re
 from collections import OrderedDict
 from collections.abc import Callable
 from pathlib import Path
@@ -53,14 +54,21 @@ class PaddleOcrAdapter:
             from paddleocr import PaddleOCR
 
             engine_factory = PaddleOCR
-        self._engine = engine_factory(
-            text_detection_model_dir=str(detector_path.resolve()),
-            text_recognition_model_dir=str(recognizer_path.resolve()),
-            device=device,
-            use_doc_orientation_classify=False,
-            use_doc_unwarping=False,
-            use_textline_orientation=False,
-        )
+        engine_options = {
+            "text_detection_model_dir": str(detector_path.resolve()),
+            "text_recognition_model_dir": str(recognizer_path.resolve()),
+            "device": device,
+            "use_doc_orientation_classify": False,
+            "use_doc_unwarping": False,
+            "use_textline_orientation": False,
+        }
+        detector_name = _model_name(detector_path)
+        recognizer_name = _model_name(recognizer_path)
+        if detector_name:
+            engine_options["text_detection_model_name"] = detector_name
+        if recognizer_name:
+            engine_options["text_recognition_model_name"] = recognizer_name
+        self._engine = engine_factory(**engine_options)
 
     def predict(self, image_path: Path, preprocessing: dict[str, Any] | None = None) -> OcrPageResult:
         options = preprocessing or {}
@@ -82,6 +90,15 @@ class PaddleOcrAdapter:
         )
         normalized = _plain(raw)
         return OcrPageResult(regions, elapsed, normalized)
+
+
+def _model_name(model_path: Path) -> str | None:
+    """Read PaddleX's declared model name without accepting arbitrary YAML."""
+    match = re.search(
+        r"(?m)^\s*model_name:\s*([A-Za-z0-9_.-]+)\s*$",
+        (model_path / "inference.yml").read_text(encoding="utf-8"),
+    )
+    return match.group(1) if match else None
 
 
 def _extract_result(result: Any) -> dict[str, Any]:

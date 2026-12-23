@@ -48,6 +48,6 @@ class OperationsMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"]="DENY"
         response.headers["Referrer-Policy"]="no-referrer"
         response.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
-        response.headers["Content-Security-Policy"]="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+        response.headers["Content-Security-Policy"]="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'"
         logger.info("request completed",extra={"request_id":request_id,"method":request.method,"path":request.url.path,"status":response.status_code,"duration_ms":round(elapsed*1000,2)})
         return response

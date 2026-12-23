@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Continuous OCR Improvement</title>
+  <meta name="description" content="Run OCR inference, review results, and improve models through a controlled fine-tuning workflow.">
+  <link rel="stylesheet" href="/static/landing.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="/">SERA<span>OCR</span></a>
+    <div class="nav-links"><a href="/inference">Inference</a><a href="/fine-tuning">Fine-tuning</a></div>
+  </nav>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Continuous OCR improvement platform</p>
+        <h1>From document to better OCR, in one controlled workflow.</h1>
+        <p class="lede">Run local PP-OCR inference, inspect every detected region, curate approved corrections, and turn them into traceable fine-tuning jobs.</p>
+        <div class="hero-actions"><a class="button primary" href="/inference">Open inference</a><a class="button secondary" href="/fine-tuning">Open fine-tuning</a></div>
+      </div>
+      <div class="workflow-card" aria-label="OCR workflow">
+        <div class="workflow-head"><span>Workflow</span><strong>Local &amp; traceable</strong></div>
+        <ol>
+          <li><span>01</span><div><strong>Infer</strong><small>Process a PDF or image with a registered model.</small></div></li>
+          <li><span>02</span><div><strong>Review</strong><small>Correct text and regions with immutable revisions.</small></div></li>
+          <li><span>03</span><div><strong>Fine-tune</strong><small>Train from approved, versioned datasets.</small></div></li>
+          <li><span>04</span><div><strong>Evaluate</strong><small>Compare candidate and baseline with persisted evidence.</small></div></li>
+        </ol>
+      </div>
+    </section>
+    <section class="paths" aria-labelledby="choose-path">
+      <div class="section-heading"><p class="eyebrow">Workspace</p><h2 id="choose-path">Choose what you want to do</h2></div>
+      <div class="path-grid">
+        <article class="path-card inference-card"><p class="card-label">OCR inference</p><h3>Read a document</h3><p>Use the bundled document immediately or upload your own PDF or image. Inspect text, confidence, polygons, and page previews.</p><ul><li>Local model artifacts</li><li>Multi-page document support</li><li>Model comparison and JSON/TXT export</li></ul><a href="/inference">Go to inference</a></article>
+        <article class="path-card tuning-card"><p class="card-label">Model improvement</p><h3>Fine-tune a model</h3><p>Queue controlled PaddleOCR training from a published dataset, monitor progress, and retain immutable checkpoints.</p><ul><li>Detection, recognition, or combined jobs</li><li>CPU/GPU configuration</li><li>Persistent logs, checkpoints, and candidates</li></ul><a href="/fine-tuning">Go to fine-tuning</a></article>
+      </div>
+    </section>
+    <section class="principles"><div><strong>Offline-first</strong><span>No runtime model download fallback.</span></div><div><strong>Human-reviewed</strong><span>Only approved transcription revisions enter datasets.</span></div><div><strong>Evidence-backed</strong><span>Checksums and lineage follow every artifact.</span></div></section>
+  </main>
+  <footer><span>SERA OCR</span><span>Inference · annotation · dataset · training · evaluation</span></footer>
+</body>
+</html>

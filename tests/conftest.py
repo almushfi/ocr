@@ -27,6 +27,7 @@ def settings(tmp_path: Path) -> Settings:
         require_auth=True,
         max_upload_bytes=1_000_000,
         max_image_pixels=1_000_000,
+        trusted_hosts="localhost,127.0.0.1,testserver",
         role_assignments='{"test-user":["AI_ENGINEER","ANNOTATOR","REVIEWER"],"review-user":["REVIEWER"],"viewer-user":["VIEWER"],"admin-user":["ADMINISTRATOR"]}',
     )
 

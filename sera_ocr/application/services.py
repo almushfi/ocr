@@ -30,23 +30,27 @@ def now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def get_or_create_user(session: Session, subject: str) -> User:
+def get_or_create_user(session: Session, subject: str) -> tuple[User, bool]:
     user = session.scalar(select(User).where(User.subject == subject))
+    created = user is None
     if user is None:
         user = User(subject=subject, display_name=subject)
         session.add(user)
         session.flush()
     if not user.is_active:
         raise PermissionError("inactive user")
-    return user
+    return user, created
 
 
-def sync_user_roles(session: Session, user: User, roles: set[str]) -> None:
+def sync_user_roles(session: Session, user: User, roles: set[str]) -> bool:
     existing = {assignment.role: assignment for assignment in user.roles}
-    for removed in set(existing) - roles:
+    removed_roles = set(existing) - roles
+    added_roles = roles - set(existing)
+    for removed in removed_roles:
         session.delete(existing[removed])
-    for added in roles - set(existing):
+    for added in added_roles:
         user.roles.append(UserRole(role=added, created_at=now()))
+    return bool(removed_roles or added_roles)
 
 
 def create_document_job(
@@ -77,8 +81,14 @@ def create_document_job(
     storage.write_bytes(source_key, upload.content)
     document.storage_key = source_key
     for page in upload.pages:
-        page_key = f"documents/{document.id}/pages/{page.number:05d}.{page.extension}"
-        storage.write_bytes(page_key, page.content)
+        # A single uploaded image is already the exact page artifact. Reusing
+        # its durable source object avoids a duplicate write + fsync on the
+        # latency-sensitive OCR path. Rendered PDF pages remain independent.
+        if len(upload.pages) == 1 and page.sha256 == upload.sha256 and page.content is upload.content:
+            page_key = source_key
+        else:
+            page_key = f"documents/{document.id}/pages/{page.number:05d}.{page.extension}"
+            storage.write_bytes(page_key, page.content)
         document.pages.append(
             DocumentPage(
                 page_number=page.number,
@@ -101,7 +111,6 @@ def create_document_job(
     session.flush()
     session.add(AuditLog(actor_id=user.id, action="ocr.job.create", resource_type="ocr_job", resource_id=job.id, outcome="SUCCESS", detail={"page_count": len(upload.pages)}, created_at=now()))
     session.commit()
-    session.refresh(job)
     return job
 
 
@@ -114,7 +123,6 @@ def create_existing_document_job(session: Session, document: Document, user: Use
     session.flush()
     session.add(AuditLog(actor_id=user.id, action="ocr.job.create", resource_type="ocr_job", resource_id=job.id, outcome="SUCCESS", detail={"existing_document": True, "page_count": document.page_count}, created_at=now()))
     session.commit()
-    session.refresh(job)
     return job
 
 

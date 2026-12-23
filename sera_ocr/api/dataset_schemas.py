@@ -42,6 +42,15 @@ class SampleOut(BaseModel):
     id: str; annotation_revision_id: str; annotation_region_id: str | None; document_id: str; page_id: str; sample_kind: str; image_storage_key: str; image_sha256: str; label_text: str; label_sha256: str; split: str | None
 
 
+class TrainingDataCandidate(BaseModel):
+    revision_id: str
+    annotation_id: str
+    document_id: str
+    filename: str
+    region_count: int
+    approved_at: datetime
+
+
 class EventOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str; version_id: str | None; actor_id: str; action: str; detail: dict[str, Any]; created_at: datetime

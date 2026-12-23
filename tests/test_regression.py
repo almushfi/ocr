@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 
 
-def test_original_entry_point_is_preserved():
-    assert 'print("Hello from sera-ocr!")' in Path("main.py").read_text()
+def test_development_entry_point_starts_api():
+    assert "from sera_ocr.cli import api" in Path("main.py").read_text()
 
 
 @pytest.mark.integration

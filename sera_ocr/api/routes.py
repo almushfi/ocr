@@ -42,9 +42,10 @@ def get_identity(
 
 def get_current_user(request: Request, identity: Identity = Depends(get_identity), session: Session = Depends(get_session)) -> User:
     try:
-        user = get_or_create_user(session, identity.subject)
-        sync_user_roles(session, user, request.app.state.settings.roles_for(identity.subject))
-        session.commit()
+        user, is_new = get_or_create_user(session, identity.subject)
+        roles_changed = sync_user_roles(session, user, request.app.state.settings.roles_for(identity.subject))
+        if is_new or roles_changed:
+            session.commit()
         return user
     except PermissionError as exc:
         session.rollback()

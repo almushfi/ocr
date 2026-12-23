@@ -3,11 +3,11 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from sera_ocr.api.dataset_schemas import DatasetCreate, DatasetOut, DatasetUpdate, EventOut, RevisionsAdd, SampleOut, VersionCreate, VersionOut
+from sera_ocr.api.dataset_schemas import DatasetCreate, DatasetOut, DatasetUpdate, EventOut, RevisionsAdd, SampleOut, TrainingDataCandidate, VersionCreate, VersionOut
 from sera_ocr.api.routes import get_current_user, get_session
 from sera_ocr.dataset.services import DatasetConflict, DatasetError, DatasetPermissionError, add_revisions, create_dataset, create_version, publish, require_manager, validate_and_split
 from sera_ocr.persistence.base import utcnow
-from sera_ocr.persistence.models import Dataset, DatasetEvent, DatasetSample, DatasetVersion, User
+from sera_ocr.persistence.models import Annotation, AnnotationRegion, AnnotationRevision, Dataset, DatasetEvent, DatasetSample, DatasetVersion, Document, OcrJob, OcrResult, User
 
 router = APIRouter(prefix="/api/v1")
 
@@ -21,6 +21,33 @@ def get_version(session, version_id):
     version = session.scalar(select(DatasetVersion).where(DatasetVersion.id == version_id).options(selectinload(DatasetVersion.dataset)))
     if not version: raise HTTPException(404, detail={"code": "VERSION_NOT_FOUND", "message": "Dataset version not found"})
     return version
+
+
+@router.get("/training-data/candidates", response_model=list[TrainingDataCandidate])
+def training_data_candidates(session: Session = Depends(get_session), user: User = Depends(get_current_user)):
+    try:
+        require_manager(user)
+    except DatasetPermissionError as exc:
+        fail(exc)
+    rows = session.execute(
+        select(
+            AnnotationRevision.id,
+            Annotation.id,
+            Document.id,
+            Document.original_filename,
+            func.count(AnnotationRegion.id),
+            Annotation.updated_at,
+        )
+        .join(Annotation, Annotation.current_revision_id == AnnotationRevision.id)
+        .join(OcrResult, OcrResult.id == Annotation.source_result_id)
+        .join(OcrJob, OcrJob.id == OcrResult.job_id)
+        .join(Document, Document.id == OcrJob.document_id)
+        .outerjoin(AnnotationRegion, AnnotationRegion.revision_id == AnnotationRevision.id)
+        .where(Annotation.state == "APPROVED", Annotation.purpose == "OCR_TRANSCRIPTION")
+        .group_by(AnnotationRevision.id, Annotation.id, Document.id, Document.original_filename, Annotation.updated_at)
+        .order_by(Annotation.updated_at.desc())
+    ).all()
+    return [TrainingDataCandidate(revision_id=revision_id, annotation_id=annotation_id, document_id=document_id, filename=filename, region_count=region_count, approved_at=approved_at) for revision_id, annotation_id, document_id, filename, region_count, approved_at in rows]
 
 
 @router.post("/datasets", response_model=DatasetOut, status_code=201)
